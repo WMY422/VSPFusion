@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# VPFusion data, checkpoints, and generated results
+runs/
+data/
+outputs/
+eval_results/
+checkpoints/

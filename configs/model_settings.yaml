@@ -1,0 +1,7 @@
+stage1:
+  input_channels: 3
+  checkpoint: ../checkpoints/stage1_latest.pth
+stage2:
+  max_active_decoders: 3
+  diffusion_steps: 3
+  checkpoint: ../checkpoints/stage2_final.pth
