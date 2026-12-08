@@ -1,1 +1,0 @@
-No LICENSE/NOTICE/COPYING was found in the source or reference tree. This copy grants no reuse rights yet. Before publishing, select a license and verify notices for adapted upstream code and weights.
