@@ -1,6 +1,9 @@
 {
   "project": "AAAI_VSPFusion",
-  "checkpoints": "Not included in this source release",
+  "checkpoints": {
+    "stage1": "checkpoints/stage1_latest.pth",
+    "stage2_final": "checkpoints/stage2_final.pth"
+  },
   "files": [
     ".gitignore",
     "LICENSE_STATUS.md",

@@ -46,11 +46,14 @@ Use Python 3.10 or 3.11 with a compatible PyTorch/CUDA installation, then instal
 pip install -r requirements.txt
 ```
 
-Prepare paired infrared and visible image folders. Images are matched by filename; infrared inputs are grayscale and visible inputs are RGB. The training and evaluation datasets are not bundled with this repository.
+Prepare paired infrared and visible image folders. Images are matched by filename; infrared inputs are grayscale and visible inputs are RGB.
 
-## Checkpoints
+## Checkpoint Paths
 
-Model weights are intentionally not included in this repository. To run inference, place the corresponding checkpoints at `checkpoints/stage1_latest.pth` and `checkpoints/stage2_final.pth`, or pass your own checkpoint paths through the test commands.
+| Stage | Weight path |
+|:--|:--|
+| Stage I visual prompt model | `checkpoints/stage1_latest.pth` |
+| Stage II final fusion model | `checkpoints/stage2_final.pth` |
 
 ## Training
 
@@ -90,9 +93,9 @@ Use the final fusion checkpoint and Stage I prompt model to predict degradation 
 python s2/test.py --ckpt checkpoints/stage2_final.pth --stage1_ckpt checkpoints/stage1_latest.pth --ir_dir /data/test/ir --vi_dir /data/test/vis --out_dir outputs/final_auto --route_mode stage1 --device cuda:0
 ```
 
-### Stage II: Specified Degradations
+### Additional Option: Explicit Degradation Testing
 
-For controlled single- or compound-degradation evaluation, set `--route_mode fixed`. Separate multiple degradation identifiers with `+`.
+In addition to automatic routing, we provide an extra option to test specified single or compound degradations. Set `--route_mode fixed` and separate multiple degradation identifiers with `+`.
 
 ```bash
 # Single degradation
