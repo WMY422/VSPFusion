@@ -48,9 +48,6 @@ def rgb_to_ycbcr(image):
 
 
 def _mean_gray_for_mask(x):
-    """
-    它不是使用加权 RGB2Gray，而是直接 torch.mean(image, dim=1)。
-    """
     if x.size(1) == 1:
         return x
     if x.size(1) == 3:
@@ -82,16 +79,6 @@ class LColor(nn.Module):
 
 
 class LIntensity(nn.Module):
-    """
-
-    mask = gray_infrared > gray_visible
-    target = mask * infrared + (1 - mask) * visible
-
-    注意：
-    - visible 是 RGB；
-    - infrared 可以是 1 通道；
-    - PyTorch 会把 [B,1,H,W] infrared broadcast 到 RGB。
-    """
 
     def __init__(self):
         super().__init__()
@@ -303,27 +290,6 @@ class LSSIM(nn.Module):
 class S2Loss(nn.Module):
     """
     Stage2 loss.
-
-    保留原来的 source reconstruction loss；
-
-        L_fusion = 8 * L_intensity
-                 + 1 * (SSIM(VIS, F) + SSIM(IR_gray, F_gray))
-                 + 10 * L_grad_position
-                 + 2 * L_joint_grad
-
-    color 部分仍然作为单独项返回给 forward：
-
-        L_color = L1(Cb_VIS, Cb_F) + L1(Cr_VIS, Cr_F)
-
-    forward 返回逻辑保持：
-        total = lambda_source * loss_source
-              + lambda_fusion * loss_fusion
-              + lambda_color * loss_color
-
-    建议默认：
-        lambda_source = 5
-        lambda_fusion = 1
-        lambda_color = 12
     """
 
     def __init__(
@@ -369,9 +335,6 @@ class S2Loss(nn.Module):
         return clean_ir, clean_vis
 
     def source_loss(self, outputs, batch):
-        """
-        保持你原来的 source 逻辑不变。
-        """
         clean_ir, clean_vis = self._source_targets(batch)
 
         rec_ir = outputs["x_ir_rec"]
@@ -390,13 +353,6 @@ class S2Loss(nn.Module):
         return self.lambda_ir_source * F.l1_loss(rec_ir, clean_ir) + self.lambda_vi_source * F.l1_loss(rec_vis, clean_vis)
 
     def fusion_loss(self, fused_rgb, clean_ir, clean_vis):
-        """
-
-        注意：
-        - 使用 clean_ir / clean_vis，而不是 degraded ir / vi；
-        - Gradient 使用 x/y 分离 Sobel；
-        - SSIM 同时约束 VIS-RGB 与 IR-gray。
-        """
         if fused_rgb.size(1) != 3:
             raise ValueError(f"fused_rgb 必须是 [B,3,H,W]，当前 shape={tuple(fused_rgb.shape)}")
         if clean_vis.size(1) != 3:
@@ -443,9 +399,6 @@ class S2Loss(nn.Module):
         )
 
     def color_loss_ycbcr(self, image_visible, image_fused):
-        """
-        只约束 visible 与 fused 的 Cb/Cr。
-        """
         return self.loss_func_color(image_visible, image_fused)
 
     def forward(self, outputs, batch):
@@ -479,8 +432,6 @@ class S2Loss(nn.Module):
             "loss": total.detach(),
             "source_loss": loss_source.detach(),
             "fusion_loss": loss_fusion.detach(),
-
-            # 保留原有命名，避免训练代码取 key 报错。
             "fusion_int": l_int,
             "fusion_grad": l_grad,
 
