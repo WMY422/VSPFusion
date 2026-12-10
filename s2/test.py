@@ -94,13 +94,6 @@ def load_stage1_for_test(stage1_ckpt, deg_names, device):
 
 
 def make_stage1_route(stage1, ir_pad, vi_pad, target_size, deg_names, debug=False):
-    """
-    当前新方案：
-    1. StageI 是 single-image degradation field predictor；
-    2. IR 和 VI 分别送入 StageI；
-    3. 合并为 [B,10,h,w] 的 M；
-    4. route_label=None，让 StageII 内部根据 M 做 global top-k routing。
-    """
     with torch.no_grad():
         m = build_stage1_condition(
             stage1,
