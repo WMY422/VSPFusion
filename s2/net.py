@@ -81,15 +81,6 @@ class SharedEncoder(nn.Module):
         h = self.b3(self.d2(h), temb)
         return h
 
-# expert 本身不直接输出图像，它只是把 shared feature 转成该退化专家自己的特征。
-# class ExpertDecoder(nn.Module):
-#     def __init__(self, ch=128, time_ch=192):
-#         super().__init__()
-#         self.b1 = TimeBlock(ch, ch, time_ch)
-#         self.b2 = TimeBlock(ch, ch, time_ch)
-
-#     def forward(self, x, temb):
-#         return self.b2(self.b1(x, temb), temb)
 class ExpertDecoder(nn.Module):
     """A degradation-specific decoder composed of three sequential blocks."""
 
@@ -355,60 +346,6 @@ class S2Net(nn.Module):
         self.last_computed_experts = active_ids
         return pred_noise, mask
 
-    # def _forward_active_experts(self, feat, temb, m_feat, route):
-    #     # single/single_all 阶段不启用 consensus/conflict，只计算当前 batch 实际激活的 expert。
-    #     # 聚合仍然复用同一套 w_i -> epsilon/mask 逻辑；只是把 inactive expert 从前向图里裁掉。
-    #     active_ids = self._active_expert_ids(route)
-    #     eps_list = []
-    #     q_list = []
-    #     for idx in active_ids:
-    #         h_i = self.experts[idx](feat, temb)
-    #         eps_list.append(self.noise_heads[idx](h_i))
-    #         q_list.append(self.mask_heads[idx](h_i))
-
-    #     eps = torch.stack(eps_list, dim=1)
-    #     q_logits = torch.stack(q_list, dim=1)
-    #     route_active = route[:, active_ids]
-    #     m_active = m_feat[:, active_ids]
-    #     m_full = F.interpolate(m_active, size=eps.shape[-2:], mode="bilinear", align_corners=False)
-    #     pred_noise, mask = self._conflict_aggregate(eps, q_logits, m_full, route_active)
-
-    #     # last_weights 对外仍保持 [B,K,H,W]，方便调试时和原始 deg_names 对齐。
-    #     if self.last_weights is not None:
-    #         full_weights = route.new_zeros((route.size(0), self.k, *self.last_weights.shape[-2:]))
-    #         full_weights[:, active_ids] = self.last_weights
-    #         self.last_weights = full_weights.detach()
-
-    #     self.last_computed_experts = active_ids
-    #     return pred_noise, mask
-
-
-    # def _forward_active_experts(self, feat, temb, m_feat, route):
-    #     # single/single_all 阶段不启用 consensus/conflict，只计算当前 batch 实际激活的 expert。
-    #     # 聚合仍然复用同一套 w_i -> epsilon/mask 逻辑；只是把 inactive expert 从前向图里裁掉。
-    #     active_ids = self._active_expert_ids(route)
-    #     eps_list = []
-    #     q_list = []
-    #     for idx in active_ids:
-    #         h_i = self.experts[idx](feat, temb)
-    #         eps_list.append(self.noise_heads[idx](h_i))
-    #         q_list.append(self.mask_heads[idx](h_i))
-
-    #     eps = torch.stack(eps_list, dim=1)
-    #     q_logits = torch.stack(q_list, dim=1)
-    #     route_active = route[:, active_ids]
-    #     m_active = m_feat[:, active_ids]
-    #     m_full = F.interpolate(m_active, size=eps.shape[-2:], mode="bilinear", align_corners=False)
-    #     pred_noise, mask = self._conflict_aggregate(eps, q_logits, m_full, route_active)
-
-    #     # last_weights 对外仍保持 [B,K,H,W]，方便调试时和原始 deg_names 对齐。
-    #     if self.last_weights is not None:
-    #         full_weights = route.new_zeros((route.size(0), self.k, *self.last_weights.shape[-2:]))
-    #         full_weights[:, active_ids] = self.last_weights
-    #         self.last_weights = full_weights.detach()
-
-    #     self.last_computed_experts = active_ids
-    #     return pred_noise, mask
 
     def forward(self, x, t, M=None, route_label=None, debug=False):
         if x.dim() != 4 or x.size(1) != 7:
