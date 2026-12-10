@@ -115,17 +115,6 @@ def _as_3d_mask(mask, img):
 
 
 def _pseudo_depth_for_haze(img):
-    """
-    无真实 depth map 时的确定性伪深度先验。
-
-    目的：
-    1. 避免随机 smooth field 造成块状/斑状假雾；
-    2. 让图像上方/远处更容易起雾，下方/近处雾更弱；
-    3. 用亮度弱辅助：亮区域更可能接近天空/远景，雾略强。
-
-    注意：
-    A pseudo-depth field is estimated when a measured depth map is unavailable.
-    """
     img = _as_float(img)
     h, w = img.shape[:2]
 
@@ -142,10 +131,8 @@ def _pseudo_depth_for_haze(img):
     gray = _box_blur(gray.astype(np.float32), ksize=31)
     gray = np.clip(gray, 0.0, 1.0)
 
-    # 亮区域通常更可能是天空/远处，令其 depth 稍低，从而雾稍强。
     brightness_depth = 1.0 - gray
 
-    # 主体仍然使用垂直先验，避免亮度造成过强局部伪影。
     pseudo_depth = 0.80 * vertical_depth + 0.20 * brightness_depth
     pseudo_depth = _box_blur(pseudo_depth, ksize=22)
 
@@ -386,7 +373,6 @@ def _apply_haze(img, step):
     beta = float(step["beta"])
     air = float(step["airlight"])
 
-    # 无 depth map 时不要用随机场，改用确定性伪深度先验。
     pseudo_depth = _pseudo_depth_for_haze(img)
 
     # Estimate atmospheric transmission from the pseudo-depth map.
