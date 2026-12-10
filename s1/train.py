@@ -34,8 +34,6 @@ def split_outputs(out, batch_size):
 def map_to_gray_vis(x):
     """
     x: [1, 1, H, W] / [1, H, W] / [H, W]
-    M 和 GT_M 本身就是 [0,1] 的绝对响应强度。
-    这里不做单图 min-max，避免把很弱的响应错误显示得很亮。
     """
     if x.dim() == 2:
         x = x.unsqueeze(0).unsqueeze(0)
