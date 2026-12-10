@@ -22,10 +22,6 @@ from utils.seed import set_seed
 
 
 def split_outputs(out, batch_size):
-    """
-    Stage1 为了做交叉重建，会把 A/B 两组样本 cat 后一起前向。
-    这里把模型输出重新拆成 A 组输出和 B 组输出。
-    """
     out_a = {}
     out_b = {}
     for key, value in out.items():
@@ -80,10 +76,6 @@ def save_vis(path, outputs, batch, deg_names):
 
 
 def init_field_stats(k):
-    """
-    初始化每类退化场 M 的统计量。
-    统一放在 CPU，避免训练中 GPU/CPU 张量混加。
-    """
     return {
         "pos_sum": torch.zeros(k),
         "pos_cnt": torch.zeros(k),
@@ -174,10 +166,6 @@ def print_field_stats(stats, deg_names, prefix="[Stage1][FieldStats]"):
 
 
 def get_log_value(logs, key, default=0.0):
-    """
-    兼容不同版本 Stage1Loss。
-    如果 logs 里没有某个字段，就返回 default，避免打印时报错。
-    """
     value = logs.get(key, None)
     if value is None:
         return default
@@ -431,8 +419,6 @@ def main():
         if args.vis_interval > 0 and epoch % args.vis_interval == 0:
             model.eval()
             with torch.no_grad():
-                # 注意：这里 next(iter(loader)) 会重新取一个 batch。
-                # 只用于观察当前 epoch 的可视化，不参与训练。
                 vis_batch = next(iter(loader))
                 vis_x = vis_batch["stage1_input"].to(device, non_blocking=True)
                 vis_out = model(vis_x)
